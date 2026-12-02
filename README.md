@@ -29,7 +29,7 @@ Repo ma docelowo zawierać:
 ## Stan
 
 Bootstrap v1.0 standardu po niezależnym review GPT × Grok.
-Profile Hermesa i automatyzacja Kanban będą dodawane w kolejnych PR-ach.
+Profile Hermesa Software Factory i workflow Kanban już istnieją: profile i polityka modeli w hermes/README.md, kontrakt Kanban w workflows/KANBAN_CONTRACT.md.
 
 ### Druga recenzja kandydata 0.13.0
 
