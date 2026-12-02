@@ -54,6 +54,10 @@ test keeps the two copies equal.
 - The controller `Authority` pins (`LIBRARY_REVIEW_SHA`, `ADMISSION_HELPER_SHA`) and the
   `repository_execution_service` base pins refer to the earlier review chain. They have to be
   re-anchored when the stack is composed.
+- `repository_execution_launcher_v3.KNOWN_PYTHON` is a fixed absolute interpreter path under
+  `/home/marcin/projects/software-factory/.factory-local/runs/sf-runner/dispatch-binding-391ac8a9/native/`
+  on the original factory host. `verify_interpreter` refuses any other interpreter with
+  `use_existing_candidate_python`; on another host or account it refuses until a reviewed re-pin.
 
 The old WIP test suite stays outside the repository as historical evidence. It is bound to the
 whole review-4 source union (about 30 MB of old artifacts).
