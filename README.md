@@ -31,6 +31,8 @@ Repo ma docelowo zawierać:
 Bootstrap v1.0 standardu po niezależnym review GPT × Grok.
 Profile Hermesa Software Factory i workflow Kanban już istnieją: profile i polityka modeli w hermes/README.md, kontrakt Kanban w workflows/KANBAN_CONTRACT.md.
 
+Od grudnia 2026 r. fabryka działa na serwerze EVO-X3 (wcześniej: hermes-test). Obsługę fabryki zacznij od instrukcji w jej lokalnym katalogu.
+
 ### Druga recenzja kandydata 0.13.0
 
 Aktualne rozstrzygnięcia MoA, `extra_body`, retry Responses i ograniczeń
