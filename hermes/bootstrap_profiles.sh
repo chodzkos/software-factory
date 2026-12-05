@@ -16,15 +16,23 @@ RELEASE_CAPABILITY_VERIFY="${ROOT_DIR}/hermes/verify_release_manager_capabilitie
 RELEASE_START="${ROOT_DIR}/hermes/release_manager_start.py"
 PRIMARY_PROFILE="${PRIMARY_PROFILE:-default}"
 DISPATCHER_PROFILE="${DISPATCHER_PROFILE:-default}"
-SECURITY_REVIEW_PROVIDER="openai-codex"
-SECURITY_REVIEW_MODEL="gpt-5.6-sol"
-GROK_PROVIDER="${GROK_PROVIDER:-xai-oauth}"
-GROK_MODEL="${GROK_MODEL:-grok-4.6}"
-GEMINI_PROVIDER="${GEMINI_PROVIDER:-gemini}"
-GEMINI_MODEL="${GEMINI_MODEL:-gemini-3.5-flash-lite}"
+# Model versions come from ONE reviewed file, validated before use; the routing rules stay in reviewed code
+# (hermes/verify_model_pins.py). No environment variable can override a pinned model.
+MODEL_PINS="${ROOT_DIR}/hermes/model_pins.json"
+PINS_VERIFY="${ROOT_DIR}/hermes/verify_model_pins.py"
+pin() { PYTHONDONTWRITEBYTECODE=1 python3 -I -B "${PINS_VERIFY}" --get "$1" "${MODEL_PINS}" || { echo "ERROR: model pins refused (${MODEL_PINS})" >&2; exit 1; }; }
+SECURITY_REVIEW_PROVIDER="$(pin security_review.provider)"
+SECURITY_REVIEW_MODEL="$(pin security_review.model)"
+PINNED_PRIMARY_PROVIDER="$(pin primary.provider)"
+PINNED_PRIMARY_MODEL="$(pin primary.model)"
+GROK_PROVIDER="$(pin grok.provider)"
+GROK_MODEL="$(pin grok.model)"
+GEMINI_PROVIDER="$(pin gemini.provider)"
+GEMINI_MODEL="$(pin gemini.model)"
 CLAUDE_SKILL="claude-code"
 CLAUDE_NORMAL_MODEL="sonnet"
 CLAUDE_DEEP_MODEL="opus"
+[[ "$(pin claude_normal.class)" == "${CLAUDE_NORMAL_MODEL}" && "$(pin claude_deep.class)" == "${CLAUDE_DEEP_MODEL}" ]] || { echo "ERROR: model pins Claude classes differ from the execution guard policy" >&2; exit 1; }
 ALLOW_NON_GPT_PRIMARY="${ALLOW_NON_GPT_PRIMARY:-0}"
 
 profiles=(orchestrator architect architect-claude-opus repository-analyst task-decomposer coder coder-claude quick-reviewer reviewer-gpt reviewer-claude critic auditor-gpt auditor-grok docs routing-sink)
@@ -130,8 +138,13 @@ fi
 primary_provider="$(get_config "${PRIMARY_PROFILE}" model.provider)"; primary_model="$(get_config "${PRIMARY_PROFILE}" model.default)"
 [[ -n "${primary_provider}" && -n "${primary_model}" ]] || { echo "ERROR: PRIMARY_PROFILE='${PRIMARY_PROFILE}' has no usable model config" >&2; exit 1; }
 if [[ "${ALLOW_NON_GPT_PRIMARY}" != "1" && ! "${primary_model}" =~ [Gg][Pp][Tt] ]]; then echo "ERROR: PRIMARY_PROFILE='${PRIMARY_PROFILE}' uses non-GPT model '${primary_model}'" >&2; exit 1; fi
+if [[ "${primary_provider}" != "${PINNED_PRIMARY_PROVIDER}" || "${primary_model}" != "${PINNED_PRIMARY_MODEL}" ]]; then
+  echo "ERROR: PRIMARY_PROFILE='${PRIMARY_PROFILE}' uses ${primary_provider}/${primary_model}, but model_pins.json pins primary ${PINNED_PRIMARY_PROVIDER}/${PINNED_PRIMARY_MODEL}; set the primary profile to the pinned model first" >&2; exit 1
+fi
 
+echo "Model pins: ${MODEL_PINS} (sha256 $(sha256sum "${MODEL_PINS}" | cut -d' ' -f1))"
 echo "Security reviewer pin: ${SECURITY_REVIEW_PROVIDER}/${SECURITY_REVIEW_MODEL}"
+echo "Grok policy: ${GROK_PROVIDER}/${GROK_MODEL}"
 echo "Primary profile: ${PRIMARY_PROFILE} -> ${primary_provider}/${primary_model}"
 echo "Dispatcher profile: ${DISPATCHER_PROFILE}"
 echo "Gemini policy: ${GEMINI_PROVIDER}/${GEMINI_MODEL}"

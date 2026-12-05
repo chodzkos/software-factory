@@ -18,15 +18,17 @@ Ta sekcja opisuje konfigurację profili Hermesa dla Software Factory. Kanoniczne
 | `task-decomposer` | dekompozycja | Gemini Flash-Lite |
 | `coder` | non-security implementation | primary GPT / native-openai |
 | `coder-claude` | Claude implementation; wymagany dla security-sensitive | `claude-code` / pinned `sonnet` |
-| `reviewer-gpt` | cross-vendor review pracy Claude; jedyny security reviewer | **pinned `openai-codex/gpt-5.6-sol`** |
+| `reviewer-gpt` | cross-vendor review pracy Claude; jedyny security reviewer | **pinned `openai-codex/gpt-6.2-astra`** (`hermes/model_pins.json`) |
 | `reviewer-claude` | read-only cross-vendor review non-security pracy `coder` | `claude-code` / pinned `sonnet` |
 | `quick-reviewer` | tani pre-pass/CI triage | Gemini Flash-Lite |
-| `critic` | deep review/audit | Grok 4.6 |
+| `critic` | deep review/audit | Grok (`model_pins.json`: `grok`) |
 | `auditor-gpt` | audyt GPT | primary GPT |
-| `auditor-grok` | audyt Grok | Grok 4.6 |
+| `auditor-grok` | audyt Grok | Grok (`model_pins.json`: `grok`) |
 | `docs` | dokumentacja | Gemini Flash-Lite |
 | `release-manager` | read-only release decision; no merge authority | primary GPT + confined read-only tools |
 | `routing-sink` | fail-closed fallback | primary GPT bez uprawnień implementacyjnych |
+
+Przypięte modele (wersje) są w jednym pliku: `hermes/model_pins.json`. Zasady, których plik nie może zmienić (recenzent bezpieczeństwa wyłącznie natywny OpenAI, jawne wersje bez ruchomych aliasów, klasy Claude `sonnet`/`opus`), egzekwuje `hermes/verify_model_pins.py`; ten sam walidator sprawdza, że dokumenty cytują aktualne przypięcie recenzenta.
 
 Ox Alpha nie jest aktywnym backendem Software Factory.
 

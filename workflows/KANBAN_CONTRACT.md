@@ -50,7 +50,7 @@ Dla code-changing task/review `SECURITY_SENSITIVE`, `IMPLEMENTER`, `REQUIRED_REV
 | `coder` | `yes` | forbidden |
 | `coder-claude` | `yes` | `reviewer-gpt` |
 
-`reviewer-gpt` jest przypięty do `openai-codex/gpt-5.6-sol`; canonical bootstrap fizycznie usuwa legacy `fallback_model` i wymaga pustego `fallback_providers`, więc security reviewer nie może odziedziczyć fallbacku z `PRIMARY_PROFILE`.
+`reviewer-gpt` jest przypięty do `openai-codex/gpt-6.2-astra` (jedno źródło: `hermes/model_pins.json`); canonical bootstrap fizycznie usuwa legacy `fallback_model` i wymaga pustego `fallback_providers`, więc security reviewer nie może odziedziczyć fallbacku z `PRIMARY_PROFILE`.
 
 `hermes/model_routing_policy.py` egzekwuje exact reviewer set. Malformed CSV, `none`, duplicate fields, unknown profiles, duplicate JSON keys i invalid nested `task` kończą się `MODEL_ROUTING_DRIFT`.
 

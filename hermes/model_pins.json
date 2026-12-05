@@ -1,0 +1,32 @@
+{
+ "roles": {
+  "claude_deep": {
+   "class": "opus",
+   "profiles": ["architect-claude-opus"]
+  },
+  "claude_normal": {
+   "class": "sonnet",
+   "profiles": ["coder-claude", "reviewer-claude"]
+  },
+  "gemini": {
+   "model": "gemini-3.5-flash-lite",
+   "profiles": ["docs", "quick-reviewer", "task-decomposer"],
+   "provider": "gemini"
+  },
+  "grok": {
+   "model": "grok-4.7",
+   "profiles": ["auditor-grok", "critic"],
+   "provider": "xai-oauth"
+  },
+  "primary": {
+   "model": "gpt-6.2-sol",
+   "provider": "openai-codex"
+  },
+  "security_review": {
+   "model": "gpt-6.2-astra",
+   "profiles": ["reviewer-gpt"],
+   "provider": "openai-codex"
+  }
+ },
+ "schema": "sf-model-pins/v1"
+}
