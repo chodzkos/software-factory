@@ -65,7 +65,7 @@ def hunks_consistent(diff: str) -> bool:
             elif line.startswith(" "):
                 o += 1
                 n += 1
-            elif line:
+            elif line and line != "\\ No newline at end of file":
                 return False
             j += 1
         if (o, n) != (old, new):
