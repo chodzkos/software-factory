@@ -53,6 +53,7 @@ class ModelPinsFileTests(unittest.TestCase):
             "reviewer_moving_alias": lambda d: d["roles"]["security_review"].__setitem__("model", "gpt-latest"),
             "reviewer_without_version": lambda d: d["roles"]["security_review"].__setitem__("model", "gpt-sol"),
             "reviewer_claude_vendor": lambda d: d["roles"]["security_review"].__setitem__("model", "claude-5-opus"),
+            "reviewer_not_gpt_family": lambda d: d["roles"]["security_review"].__setitem__("model", "o9-2026"),
             "reviewer_other_profile": lambda d: d["roles"]["security_review"].__setitem__("profiles", ["reviewer-claude"]),
             "primary_not_gpt": lambda d: d["roles"]["primary"].__setitem__("model", "grok-4.7"),
             "primary_not_codex": lambda d: d["roles"]["primary"].__setitem__("provider", "openrouter"),

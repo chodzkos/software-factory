@@ -4,7 +4,7 @@
 The file may change model *versions*; it may not change the factory's routing *rules*. Those rules live here, in
 reviewed code, and a pins file that breaks any of them is refused:
 
-- the security reviewer is native OpenAI (`openai-codex`) and is exactly the `reviewer-gpt` profile;
+- the security reviewer is a GPT model on native OpenAI (`openai-codex`) and is exactly the `reviewer-gpt` profile;
 - the primary role is a GPT model on `openai-codex`;
 - every API model name is an explicit version (contains a digit; no moving alias such as `latest` or `auto`);
 - Claude execution keeps the two classes the execution guard knows (`sonnet` normal, `opus` deep) and their profiles;
@@ -99,7 +99,7 @@ def validate(data: Any) -> None:
         if roles[role]["profiles"] != expected:
             raise PinsError(f"profiles:{role}")
     reviewer = roles["security_review"]
-    if reviewer["provider"] != "openai-codex":
+    if reviewer["provider"] != "openai-codex" or "gpt" not in reviewer["model"]:
         raise PinsError("security_reviewer_must_be_native_openai")
     if any(v in reviewer["provider"] or v in reviewer["model"] for v in NON_OPENAI_VENDORS):
         raise PinsError("security_reviewer_same_vendor_as_claude_implementer")
