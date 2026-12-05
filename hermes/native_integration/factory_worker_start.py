@@ -35,10 +35,11 @@ RAW_TOOLS = MODEL_TOOLS | frozenset({
 # Ten plik jest generowany razem z lokalnym kandydatem, nie z mutable profile config.
 SOURCE_PINS: dict[str, dict[str, str]] = {
     "plugin": {
-        "__init__.py": "f684143323345acb7ef5e315d2dd423dc4e6f0d76e6aed58e02e10d86b98aa27",
-        "guard.py": "20f3631f01d5fb0e2f933e9569a49253f7748b9092e4252d69a2ece127060197",
-        "handoff.py": "b0d65969f0c502139fe4d8c3fbec9121d73caedd39ed5805679ef9074a65ea93",
-        "plugin.yaml": "49525d9203b2793ddf920932304ae56524ea8dddf0943e919436864de5bd16eb",
+        "__init__.py": "5b1a8d57c838125e1cd65361d1436f3c68ce0609c32a044f000089f0b5e97569",
+        "guard.py": "b1cde864fa7279199958202a8f32f70df514de3cc760b57c87236732773002e7",
+        "handoff.py": "58048f3f1b5c4443c901e403252531c5c331e2ecbb80d8d9fa2f803eec8f106f",
+        "plugin.yaml": "cb4ce9a60178a0339597c469e18854133fdc6d6e9ce9a0440b910a24e2727c7b",
+        "review_diff.py": "39980c23389bed3872314be61817fadf4ee528afeca0c8cf733bfffab01483ca",
         "review_intent.py": "c53e8bb17c7e2ace531b52f14311ae4000ef5d04db3cc529c0bd65bda47a9287",
         "review_registration.py": "3edb0fc832a1928a5f882e19c3be489723bf5fc2a901b993c99a0e4bee2b568a",
         "review_transaction.py": "9749e781670f9ff9aa9423d193da1be15f132dac4c6d74d3b531b7850800276e",
@@ -71,7 +72,7 @@ SOURCE_PINS: dict[str, dict[str, str]] = {
         "factory_model_boundary.py": "cdfa6fdf59293126416e172b8b224e9b76a2b376c18c8df8e35dae5efcbf3b25",
         "agent/codex_runtime.py": "863041b47f046af78c76bab6bee9e89113ab1e114a4e6ab98b484a13b7f2926f",
         "agent/anthropic_adapter.py": "10a47719f8b54f4fe3bd81eebba3ddc70d08106745148a5bea1992c2d8f6462d",
-        "factory_profile_start.py": "70b792781c5d36404d31141a2992af98926ba64c76789b1eb9269a460ee56fc3"
+        "factory_profile_start.py": "0db4bb5a4af4f8c2d28c64b543dff4f8f316ab5e9e1b175e08531ba0272cf3a1"
     }
 }
 _HANDLERS = {

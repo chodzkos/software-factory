@@ -178,14 +178,58 @@ def _trusted_git_binary() -> str | None:
     return str(resolved) if resolved.is_file() and os.access(resolved, os.X_OK) else None
 
 
+def _small_regular_bytes(path: Path) -> bytes:
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_CLOEXEC", 0) | getattr(os, "O_NOFOLLOW", 0))
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_size > 4096:
+            raise OSError("git pointer file type or size invalid")
+        return os.read(fd, 4097)
+    finally:
+        os.close(fd)
+
+
+def _anchored_git_dir(workspace: str) -> str:
+    """The git directory of the workspace, WITHOUT trusting its `.git` pointer file.
+
+    A worktree's `.git` is a file the implementer may edit (it lies inside its edit scope); following it would let a
+    retargeted pointer supply another object store, HEAD or config. Accepted layouts: a real `.git` directory of the
+    workspace itself, or a linked worktree `<repo>/.worktrees/<id>` whose pointer names exactly
+    `<repo>/.git/worktrees/<id>` and whose admin directory points back to this workspace. Anything else is refused.
+    Known fail-closed layouts: relative pointers (`worktree.useRelativePaths`) and suffixed admin names after a name
+    collision (`<id>1`) are refused; such a task cannot be sealed until its worktree is recreated.
+    """
+    root = Path(workspace)
+    dot = root / ".git"
+    info = dot.lstat()
+    if stat.S_ISDIR(info.st_mode):
+        # A real .git directory is the workspace's own repository (test fixtures, plain repositories). A linked task
+        # worktree always starts with a pointer FILE; the implementer's Claude tools are Read/Glob/Grep plus the
+        # workspace-scoped Edit rule (Edit/Write) with no Bash, so it can rewrite that file (refused below) but can
+        # neither delete it nor replace it with a directory: this branch is not reachable by retargeting.
+        return str(dot)
+    if not stat.S_ISREG(info.st_mode) or info.st_size > 4096 or root.parent.name != ".worktrees":
+        raise OSError("workspace git pointer unsupported")
+    expected = root.parent.parent / ".git" / "worktrees" / root.name
+    if _small_regular_bytes(dot) != f"gitdir: {expected}\n".encode():
+        raise OSError("workspace git pointer retargeted")
+    admin = expected.lstat()
+    parent = expected.parent.parent.lstat()  # <repo>/.git must be a real directory, not a symlink
+    if (not stat.S_ISDIR(admin.st_mode) or not stat.S_ISDIR(parent.st_mode)
+            or _small_regular_bytes(expected / "gitdir") != f"{dot}\n".encode()):
+        raise OSError("workspace git admin directory mismatch")
+    return str(expected)
+
+
 def _run_git(workspace: str, args: list[str], *, text: bool = False) -> str | bytes:
     git = _trusted_git_binary()
     if git is None:
         raise OSError("trusted git unavailable")
+    git_dir = _anchored_git_dir(workspace)
     return subprocess.run(
         [git, "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
          "-c", "diff.external=", "-c", "core.attributesfile=/dev/null",
-         "-C", workspace, *args],
+         "-C", workspace, f"--git-dir={git_dir}", f"--work-tree={workspace}", *args],
         check=True,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,

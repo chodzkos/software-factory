@@ -50,7 +50,7 @@ Reviewer set musi być dokładny. Security reviewer jest przypięty do OpenAI, `
 
 Profile Claude nie udają natywnego Anthropica w Hermesie. Outer Hermes koordynuje, ale właściwa praca musi przejść przez `claude-code`.
 
-`factory-execution-guards` v0.13.0 zachowuje v0.11.0 schema-6 terminal/cwd attestation i handoff schema v3, a dodatkowo wprowadza ptrace/pidfd containment, dokładne profile tool surfaces, fail-closed startup oraz jawną ludzką granicę finalnego merge z handoff schema v3:
+`factory-execution-guards` v0.14.0 zachowuje v0.11.0 schema-6 terminal/cwd attestation i handoff schema v3, a dodatkowo wprowadza ptrace/pidfd containment, dokładne profile tool surfaces, fail-closed startup oraz jawną ludzką granicę finalnego merge z handoff schema v3:
 
 - blokuje direct outer-GPT write/patch/code execution,
 - terminal `coder-claude` pozwala wyłącznie na przypięty supervisor z dokładnym board/task/run/workspace i literalnym wewnętrznym `claude`; żaden `find`, Git, Python, grep ani inny helper binary nie jest dopuszczony,
@@ -76,7 +76,7 @@ Profile Claude nie udają natywnego Anthropica w Hermesie. Outer Hermes koordynu
 - adapter `kanban_request_review` wykonuje natywny SQL we wspólnej transakcji, publikuje no-follow pieczęć schema v3 z `transaction_id` i zapisuje `factory_handoff_committed`; dopiero COMMIT oraz zgodny receipt odczytany z osobnego połączenia autoryzują jej użycie; sam wynik lub post-hook nie publikują pieczęci,
 - skuteczny handoff zapisuje in-process seal, usuwa wcześniejszą autoryzację i ustawia `HERMES_KANBAN_STOP_NUDGE=0` wyłącznie jako defense in depth; aktywna bramka nadal mechanicznie blokuje drugi Claude call i inne mutacje,
 - routed validation oraz targeted dispatch wymagają niezmienionych sealed bytes i potwierdzonego wyjścia dokładnego implementer process; dispatch powtarza pomiar pod writer lockiem, po claimie i przed spawnem oraz wiąże reviewer run metadata z pieczęcią,
-- przed pierwszym turnem `reviewer-gpt` isolated Hermes 0.20.4 definition assembly musi zwrócić dokładnie sześć tools: trzy board-bound repository reads, `kanban_show`, `kanban_request_changes` i `factory_review_approve`; brak/tamper/import/registration failure pluginu lub ekstra tool blokuje start,
+- przed pierwszym turnem `reviewer-gpt` isolated Hermes 0.20.4 definition assembly musi zwrócić dokładnie siedem tools: trzy board-bound repository reads, `factory_repo_diff` (zapieczętowany diff baza→worktree, tylko reviewer-gpt), `kanban_show`, `kanban_request_changes` i `factory_review_approve`; brak/tamper/import/registration failure pluginu lub ekstra tool blokuje start,
 - `factory_review_approve` rewaliduje board/seal/evidence/process/HEAD/content pod tą samą lease i `BEGIN IMMEDIATE`, wykonuje natywną completion przez savepoint i po niej ponownie hashuje bajty przed commit,
 - zmiana zawartości workspace, HEAD, resolved workspace, process identity, evidence albo Claude binary po evidence unieważnia handoff/completion; rozpoczęcie kolejnego Claude command również unieważnia poprzedni attestation.
 

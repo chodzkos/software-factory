@@ -95,7 +95,7 @@ class ReviewerCapabilityBoundaryTests(unittest.TestCase):
         self.assertEqual(result["forbidden"], [])
         self.assertEqual(set(result["tools"]), {
             "factory_repo_map", "factory_repo_read", "factory_repo_search",
-            "kanban_show", "kanban_request_changes", "factory_review_approve",
+            "kanban_show", "kanban_request_changes", "factory_review_approve", "factory_repo_diff",
         })
 
 

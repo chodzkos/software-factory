@@ -31,7 +31,7 @@ class CandidateIntegrationTests(unittest.TestCase):
             data = path.read_bytes()
             self.assertEqual(hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest(), path.name)
 
-    def test_reviewed_ready_manifest_has_exact_eight_source_blobs_and_factory_home_only_scope(self):
+    def test_reviewed_ready_manifest_has_exact_nine_source_blobs_and_factory_home_only_scope(self):
         spec = json.loads((ROOT / "hermes/plugins/manifest.json").read_text())["plugins"][PLUGIN.name]
         self.assertIs(spec["installable"], True)
         self.assertEqual(spec["activation_status"], "reviewed-ready")
@@ -42,7 +42,7 @@ class CandidateIntegrationTests(unittest.TestCase):
             self.assertFalse(path.is_symlink())
             data = path.read_bytes()
             actual[path.name] = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
-        self.assertEqual(len(actual), 8)
+        self.assertEqual(len(actual), 9)
         self.assertEqual(spec["files"], actual)
         self.assertNotIn(actual, spec["replace_from"])
 
@@ -55,8 +55,8 @@ class CandidateIntegrationTests(unittest.TestCase):
         self.assertEqual(EXPECTED_PLUGIN_SHA256[PLUGIN.name], expected)
         import yaml
         manifest = yaml.safe_load((PLUGIN / "plugin.yaml").read_text())
-        self.assertEqual(manifest["version"], "0.13.0")
-        self.assertEqual(set(manifest["provides_tools"]), {"kanban_request_review", "factory_review_approve"})
+        self.assertEqual(manifest["version"], "0.14.0")
+        self.assertEqual(set(manifest["provides_tools"]), {"kanban_request_review", "factory_review_approve", "factory_repo_diff"})
 
     def test_candidate_bootstraps_refuse_before_any_hermes_call_or_home_write(self):
         for script in ("bootstrap_profiles.sh", "bootstrap_runtime_controller.sh"):

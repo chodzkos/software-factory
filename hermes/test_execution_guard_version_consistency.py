@@ -17,7 +17,7 @@ class ExecutionGuardVersionConsistencyTests(unittest.TestCase):
     def test_former_stale_v070_active_policy_fails_semantic_verifier(self):
         policy = ROOT / "workflows" / "MODEL_ROUTING_POLICY.md"
         stale = policy.read_text(encoding="utf-8").replace(
-            "`factory-execution-guards` v0.13.0",
+            "`factory-execution-guards` v0.14.0",
             "`factory-execution-guards` v0.7.0",
             1,
         )

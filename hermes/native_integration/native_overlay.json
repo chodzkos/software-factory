@@ -3,7 +3,7 @@
   "base_tree": "d630de83c47d73912e9648552ec9dd5452fb83cf",
   "source_only": true,
   "installable": false,
-  "patch_sha256": "c5a5aa5461fe67b0194df2cae73779e3cbde415e3293b3f6b6f3b39e9f602e03",
+  "patch_sha256": "2cb88347a652273b8e0bfb716666153e87f39cd71dbd79b10a54fc01bed585ff",
   "files": {
     "agent/agent_runtime_helpers.py": {
       "sha256": "6ed3d3fb3666a481f6dea2fde47abb1c93c16d5ab329746fef6e44f27cd0399a",
@@ -42,7 +42,7 @@
       "mode": "0o644"
     },
     "factory_profile_start.py": {
-      "sha256": "70b792781c5d36404d31141a2992af98926ba64c76789b1eb9269a460ee56fc3",
+      "sha256": "0db4bb5a4af4f8c2d28c64b543dff4f8f316ab5e9e1b175e08531ba0272cf3a1",
       "mode": "0o644"
     },
     "factory_worker_lifetime.py": {
@@ -50,7 +50,7 @@
       "mode": "0o644"
     },
     "factory_worker_start.py": {
-      "sha256": "a2f470735278661bf156cebf9a78270e9821189e7b98a1040cff540d38937cd1",
+      "sha256": "0572a79914d6eb7bc378c110bf56a62382e9f9530a651affb4dae6e9d1c3c5dc",
       "mode": "0o644"
     },
     "hermes_cli/kanban_db.py": {

@@ -21,6 +21,7 @@ REVIEWER_TOOLS = {
     "kanban_show",
     "kanban_request_changes",
     "factory_review_approve",
+    "factory_repo_diff",
 }
 RELEASE_TOOLS = {
     "factory_repo_map",
@@ -163,7 +164,7 @@ class ActualCapabilitySurfaceTests(unittest.TestCase):
                     blocked = entry.on_pre_tool_call(tool_name=name, args={})
                     self.assertEqual(blocked and blocked.get("action"), "block", name)
 
-    def test_reviewer_actual_get_tool_definitions_is_exactly_six(self) -> None:
+    def test_reviewer_actual_get_tool_definitions_is_exactly_seven(self) -> None:
         verifier = _load("v120_reviewer_verifier", ROOT / "verify_reviewer_capabilities.py")
         with tempfile.TemporaryDirectory(prefix="sf-v120-reviewer-") as td:
             profile = _profile(Path(td), "reviewer-gpt")
@@ -195,7 +196,7 @@ class ActualCapabilitySurfaceTests(unittest.TestCase):
                 elif case == "wrong_version":
                     manifest = guard / "plugin.yaml"
                     before = manifest.read_text(encoding="utf-8")
-                    changed = before.replace("version: 0.13.0", "version: 9.9.9", 1)
+                    changed = before.replace("version: 0.14.0", "version: 9.9.9", 1)
                     self.assertNotEqual(changed, before)
                     manifest.write_text(changed, encoding="utf-8")
                 elif case == "import_failure":

@@ -35,16 +35,27 @@
       "activation_status": "reviewed-ready",
       "install_scope": "factory-home-only",
       "files": {
-        "__init__.py": "0dcf3ad1cdcb15e7c6e9559c136d0ad3ed9d8135",
-        "guard.py": "81a27f0e176e6d26779ee2452561e4b6ada10fca",
-        "handoff.py": "0d209311d7c432fa261649614d97db924ddfd12c",
-        "plugin.yaml": "3c7ae8393a21bca6fc8065152af290b1a1115fa8",
+        "__init__.py": "5ff57ae4d778c4cdf8a781c0fa406cd96a700045",
+        "guard.py": "362fbfbbe59d08b595fab321f4d7e188c943118a",
+        "handoff.py": "648c2d3da157eedab9c4e67f4ec40889252881b3",
+        "plugin.yaml": "d566c6894709539dd16af1ae8ceb95a14f0340bf",
+        "review_diff.py": "d1e063ff8c8b15ec41f76a44702c877174691564",
         "review_intent.py": "da2c4ed23d2188eccd1f1745a436ed098129888e",
         "review_registration.py": "be50e29c963c48376a9c43f0f55ec15bfe829ab1",
         "review_transaction.py": "a17b2805304efdb1aaae06aa8b9b039891622f2f",
         "supervisor.py": "b479e4c10ff38fc62764326bbfb49ff2426babca"
       },
       "replace_from": [
+        {
+          "__init__.py": "0dcf3ad1cdcb15e7c6e9559c136d0ad3ed9d8135",
+          "guard.py": "81a27f0e176e6d26779ee2452561e4b6ada10fca",
+          "handoff.py": "0d209311d7c432fa261649614d97db924ddfd12c",
+          "plugin.yaml": "3c7ae8393a21bca6fc8065152af290b1a1115fa8",
+          "review_intent.py": "da2c4ed23d2188eccd1f1745a436ed098129888e",
+          "review_registration.py": "be50e29c963c48376a9c43f0f55ec15bfe829ab1",
+          "review_transaction.py": "a17b2805304efdb1aaae06aa8b9b039891622f2f",
+          "supervisor.py": "b479e4c10ff38fc62764326bbfb49ff2426babca"
+        },
         {
           "__init__.py": "24920c70b2c1795027327cf17b4fdb3fa20ef8ce",
           "guard.py": "81a27f0e176e6d26779ee2452561e4b6ada10fca",
