@@ -242,6 +242,48 @@ class ReviewDiffTests(unittest.TestCase):
             self.assertIn("+*.log", result["diff"])
             self.assertNotIn("secret\n", result["diff"])
 
+    def test_withholding_is_at_least_as_strict_as_the_readonly_plugin(self):
+        import importlib.util
+        import sys
+        import types
+        base = Path(__file__).resolve().parent / "plugins"
+        pkg = types.ModuleType("sf_ro_parity"); pkg.__path__ = [str(base / "factory-repository-readonly")]
+        sys.modules["sf_ro_parity"] = pkg
+        spec = importlib.util.spec_from_file_location("sf_ro_parity.repository_tools",
+                                                      base / "factory-repository-readonly" / "repository_tools.py")
+        ro = importlib.util.module_from_spec(spec); sys.modules[spec.name] = ro; spec.loader.exec_module(ro)
+        pkg2 = types.ModuleType("sf_guard_parity"); pkg2.__path__ = [str(base / "factory-execution-guards")]
+        sys.modules["sf_guard_parity"] = pkg2
+        gspec = importlib.util.spec_from_file_location("sf_guard_parity.review_diff",
+                                                       base / "factory-execution-guards" / "review_diff.py")
+        rd = importlib.util.module_from_spec(gspec); sys.modules[gspec.name] = rd; gspec.loader.exec_module(rd)
+        names = ["secret.txt", "production_credentials.json", "private_key.txt", "access_token.txt",
+                 "config/secret_key.py", ".github/.env", ".github/workflows/.env.production", ".github/.vault-token",
+                 ".env", "src/.env", "id_rsa", "x.pem", ".gitignore", ".github/workflows/ci.yml", "password_reset.py",
+                 "state.sqlite", "dump.dump", "service-account.json", "a/.netrc", "notes.md"]
+        for rel in names:
+            with self.subTest(path=rel):
+                if ro._secret_like(Path(rel)) and Path(rel).name.lower() not in rd._PUBLIC_DOTFILES:
+                    self.assertTrue(rd._withheld(rel), rel)
+        for rel in ("secret.txt", "production_credentials.json", "private_key.txt", "access_token.txt",
+                    "config/secret_key.py", ".github/.env", ".github/workflows/.env.production", ".github/.vault-token"):
+            self.assertTrue(rd._withheld(rel), rel)
+        for rel in (".gitignore", ".github/workflows/ci.yml", "password_reset.py", "notes.md"):
+            self.assertFalse(rd._withheld(rel), rel)
+
+    def test_secret_word_and_github_dotfiles_never_reach_the_diff(self):
+        paths = ("secret.txt", "production_credentials.json", "private_key.txt", "access_token.txt",
+                 "config/secret_key.py", ".github/.env", ".github/workflows/.env.production", ".github/.vault-token")
+        def mutate(ws):
+            for rel in paths:
+                (ws / rel).parent.mkdir(parents=True, exist_ok=True)
+                (ws / rel).write_text("TOPSECRET-VALUE\n", encoding="utf-8")
+        with tempfile.TemporaryDirectory() as td, self._reviewer(Path(td), mutate=mutate) as (reviewer, *_):
+            result = self._diff(reviewer)
+            self.assertNotIn("TOPSECRET-VALUE", json.dumps(result))
+            for rel in paths:
+                self.assertIn(rel, result["withheld_paths"])
+
     def test_coder_has_no_bash(self):
         with tempfile.TemporaryDirectory() as td, self._reviewer(Path(td)) as (reviewer, *_):
             self.assertNotIn("Bash", reviewer.module._guard.CODER_CLAUDE_TOOLS)

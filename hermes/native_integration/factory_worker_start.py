@@ -39,7 +39,7 @@ SOURCE_PINS: dict[str, dict[str, str]] = {
         "guard.py": "b1cde864fa7279199958202a8f32f70df514de3cc760b57c87236732773002e7",
         "handoff.py": "58048f3f1b5c4443c901e403252531c5c331e2ecbb80d8d9fa2f803eec8f106f",
         "plugin.yaml": "cb4ce9a60178a0339597c469e18854133fdc6d6e9ce9a0440b910a24e2727c7b",
-        "review_diff.py": "263eda92b69f7848b1d342388f0210180114e64045a064b8e8a029cdd5bcee48",
+        "review_diff.py": "39980c23389bed3872314be61817fadf4ee528afeca0c8cf733bfffab01483ca",
         "review_intent.py": "c53e8bb17c7e2ace531b52f14311ae4000ef5d04db3cc529c0bd65bda47a9287",
         "review_registration.py": "3edb0fc832a1928a5f882e19c3be489723bf5fc2a901b993c99a0e4bee2b568a",
         "review_transaction.py": "9749e781670f9ff9aa9423d193da1be15f132dac4c6d74d3b531b7850800276e",

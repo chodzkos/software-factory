@@ -16,8 +16,9 @@ Trust rules (fail closed):
   only bytes of CHANGED small files are retained, within a fixed budget;
 - the workspace content state is recomputed after reading and must still equal the seal;
 - nothing the implementer controls can hide a change silently: changed paths whose content is not shown are listed in
-  `withheld_paths` (secret-file names and suffixes, secret directories, dot-named files other than well-known repository
-  configuration — the readonly plugin's policy) or `opaque_paths` (binary, non-UTF-8, over 1 MiB or over the retained
+  `withheld_paths` (at least the readonly plugin's `_secret_like` policy — dot-named files, secret names and suffixes,
+  the words credential/secret/private_key/access_token in a file name — plus secret and dot-named directories other
+  than `.github`; the only exception is the short list of public repository dotfiles such as `.gitignore`) or `opaque_paths` (binary, non-UTF-8, over 1 MiB or over the retained
   budget, submodules, symlinks pointing outside the worktree, files cut by the output budget of a single-path call), and
   the reviewer instructions treat any such added or modified path as a reason to request changes unless the task
   criteria explicitly allow it. Changed path names or symlink targets with control, format, bidirectional, private-use
@@ -57,6 +58,7 @@ _SECRET_DIRS = frozenset({".ssh", ".aws", ".kube", ".docker", ".gnupg", ".config
 _PUBLIC_DOTFILES = frozenset({".gitignore", ".gitattributes", ".gitmodules", ".editorconfig", ".dockerignore",
                               ".pre-commit-config.yaml", ".gitlab-ci.yml"})
 _PUBLIC_DOTDIRS = frozenset({".github"})
+_SECRET_WORDS = ("credential", "secret", "private_key", "access_token")  # as factory-repository-readonly _secret_like
 _UNSAFE_CATEGORIES = frozenset({"Cc", "Cf", "Cs", "Co", "Cn", "Zl", "Zp"})
 
 
@@ -65,15 +67,19 @@ class ReviewDiffError(RuntimeError):
 
 
 def _withheld(rel: str) -> bool:
+    """At least as strict as the readonly plugin's `_secret_like` (dot-named file, secret name/suffix, secret word in the
+    name), plus secret directories and dot-named directories other than `.github`. The only deliberate exception is the
+    short `_PUBLIC_DOTFILES` list of repository configuration files, which the reviewer must be able to see. The `.github`
+    exception applies to the DIRECTORY only: a dot-named file inside it (e.g. `.github/.env`) is still withheld."""
     parts = rel.split("/")
     name, dirs = parts[-1].lower(), [part.lower() for part in parts[:-1]]
-    public_tree = bool(dirs) and dirs[0] in _PUBLIC_DOTDIRS
     return (
-        name in _SECRET_NAMES
+        (name.startswith(".") and name not in _PUBLIC_DOTFILES)
+        or name in _SECRET_NAMES
         or name.endswith(_SECRET_SUFFIXES)
+        or any(word in name for word in _SECRET_WORDS)
         or any(d in _SECRET_DIRS for d in dirs)
-        or (not public_tree and name.startswith(".") and name not in _PUBLIC_DOTFILES)
-        or (not public_tree and any(d.startswith(".") for d in dirs))
+        or any(d.startswith(".") and d not in _PUBLIC_DOTDIRS for d in dirs)
     )
 
 

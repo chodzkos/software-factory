@@ -3,7 +3,7 @@
   "base_tree": "d630de83c47d73912e9648552ec9dd5452fb83cf",
   "source_only": true,
   "installable": false,
-  "patch_sha256": "3547ea8a4802f10463c9a5528374178d8c6cf343a425b95644c9050b3dceddd7",
+  "patch_sha256": "2cb88347a652273b8e0bfb716666153e87f39cd71dbd79b10a54fc01bed585ff",
   "files": {
     "agent/agent_runtime_helpers.py": {
       "sha256": "6ed3d3fb3666a481f6dea2fde47abb1c93c16d5ab329746fef6e44f27cd0399a",
@@ -50,7 +50,7 @@
       "mode": "0o644"
     },
     "factory_worker_start.py": {
-      "sha256": "1e9fcef34ba2522e13cd913eace57d6ab5be5549508c606a4c2f1b5ab202bdcc",
+      "sha256": "0572a79914d6eb7bc378c110bf56a62382e9f9530a651affb4dae6e9d1c3c5dc",
       "mode": "0o644"
     },
     "hermes_cli/kanban_db.py": {
