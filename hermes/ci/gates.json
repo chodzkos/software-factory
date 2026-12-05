@@ -7,7 +7,7 @@
       "kind": "unittest",
       "directory": "hermes",
       "pattern": "test*.py",
-      "expected_tests": 256
+      "expected_tests": 257
     },
     {
       "name": "start",

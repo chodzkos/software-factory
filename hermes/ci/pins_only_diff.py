@@ -133,20 +133,19 @@ def judge(old_zip: Path, new_zip: Path, expected_old_manifest: str) -> dict:
                     raise NotPinsOnly(f"doc_change_beyond_model_name:{d}")
     if SUMS not in rel:
         raise NotPinsOnly("sums_not_updated")
-    if SUMS in rel:
-        names, new_lines = set(), []
-        for x, y in _pairs(old_data[SUMS].decode("utf-8"), new_data[SUMS].decode("utf-8")):
-            for line in (x, y):
-                names.add(line.split("  ", 1)[1] if "  " in line else "")
-            new_lines.append(y)
-        if not names <= (rel - {SUMS}):
-            raise NotPinsOnly("sums_change_outside_changed_files")
-        if not (rel - {SUMS}) <= names:
-            raise NotPinsOnly("sums_line_not_updated:" + ",".join(sorted((rel - {SUMS}) - names)))
-        for y in new_lines:
-            digest, _, name = y.partition("  ")
-            if hashlib.sha256(new_data[name]).hexdigest() != digest:
-                raise NotPinsOnly(f"sums_hash_mismatch:{name}")
+    names, new_lines = set(), []
+    for x, y in _pairs(old_data[SUMS].decode("utf-8"), new_data[SUMS].decode("utf-8")):
+        for line in (x, y):
+            names.add(line.split("  ", 1)[1] if "  " in line else "")
+        new_lines.append(y)
+    if not names <= (rel - {SUMS}):
+        raise NotPinsOnly("sums_change_outside_changed_files")
+    if not (rel - {SUMS}) <= names:
+        raise NotPinsOnly("sums_line_not_updated:" + ",".join(sorted((rel - {SUMS}) - names)))
+    for y in new_lines:
+        digest, _, name = y.partition("  ")
+        if hashlib.sha256(new_data[name]).hexdigest() != digest:
+            raise NotPinsOnly(f"sums_hash_mismatch:{name}")
     fields = []
     for role, entry in new_pins["roles"].items():
         for key, value in entry.items():

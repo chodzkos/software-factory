@@ -70,6 +70,11 @@ class HunkConsistencyTests(unittest.TestCase):
         self.assertFalse(q.hunks_consistent(good.replace(" keep\n", "keep\n")))
         self.assertFalse(q.hunks_consistent("--- a/x\n+++ b/x\n"))
 
+    def test_no_newline_marker_is_not_counted_as_a_line(self):
+        marked = "--- a/x\n+++ b/x\n@@ -1,2 +1,2 @@\n keep\n-old\n\\ No newline at end of file\n+new\n\\ No newline at end of file\n"
+        self.assertTrue(q.hunks_consistent(marked))
+        self.assertFalse(q.hunks_consistent(marked.replace("@@ -1,2 +1,2 @@", "@@ -1,3 +1,2 @@")))
+
 
 class QualificationScoringTests(unittest.TestCase):
     def setUp(self):
