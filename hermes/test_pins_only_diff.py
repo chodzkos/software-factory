@@ -54,10 +54,15 @@ class PinsOnlyDiffTests(unittest.TestCase):
         self.base = Path(self.td.name)
         self.files = _with_sums(_files())
         self.old = _zip(self.base / "old.zip", self.files)
+        with zipfile.ZipFile(self.old) as z:
+            self.old_sha = hashlib.sha256(z.read("SOURCE_MANIFEST.json")).hexdigest()
         self.reviewer = json.loads(self.files["hermes/model_pins.json"])["roles"]["security_review"]["model"]
 
     def tearDown(self):
         self.td.cleanup()
+
+    def judge(self, new):
+        return pod.judge(self.old, new, self.old_sha)
 
     def _new(self, mutate, sums=True, **kw) -> Path:
         files = dict(self.files)
@@ -77,15 +82,15 @@ class PinsOnlyDiffTests(unittest.TestCase):
 
     def test_unchanged_pins_are_not_a_pins_only_change(self):
         with self.assertRaisesRegex(pod.NotPinsOnly, "pins_unchanged"):
-            pod.judge(self.old, self._new(lambda f: None))
+            self.judge(self._new(lambda f: None))
 
     def test_reviewer_change_with_quoting_lines_and_sums_is_pins_only(self):
-        result = pod.judge(self.old, self._new(lambda f: self._reviewer(f, "gpt-6.2-sol")))
+        result = self.judge(self._new(lambda f: self._reviewer(f, "gpt-6.2-sol")))
         self.assertTrue(result["reviewer_changed"])
         self.assertIn(f"security_review.model: {self.reviewer} -> gpt-6.2-sol", result["changed_fields"])
 
     def test_grok_change_alone_is_pins_only_without_reviewer_change(self):
-        result = pod.judge(self.old, self._new(lambda f: self._pins(f, "grok", "model", "grok-4.8")))
+        result = self.judge(self._new(lambda f: self._pins(f, "grok", "model", "grok-4.8")))
         self.assertFalse(result["reviewer_changed"])
         self.assertEqual(result["changed_files"], ["SHA256SUMS", "hermes/model_pins.json"])
 
@@ -93,44 +98,49 @@ class PinsOnlyDiffTests(unittest.TestCase):
         def other(f):
             self._pins(f, "grok", "model", "grok-4.8"); f["hermes/other.py"] = b"RULE = 0\n"
         with self.assertRaisesRegex(pod.NotPinsOnly, "non_pin_file_changed:.*hermes/other.py"):
-            pod.judge(self.old, self._new(other))
+            self.judge(self._new(other))
         def loosen(f):
             self._pins(f, "grok", "model", "grok-4.8")
             f["hermes/verify_model_pins.py"] = f["hermes/verify_model_pins.py"].replace(b'!= "openai-codex"', b'== "never"')
         with self.assertRaisesRegex(pod.NotPinsOnly, "non_pin_file_changed:.*verify_model_pins.py"):
-            pod.judge(self.old, self._new(loosen))
+            self.judge(self._new(loosen))
 
     def test_document_change_beyond_the_model_name_is_refused(self):
         def doc(f):
             self._reviewer(f, "gpt-6.2-sol")
             f["hermes/README.md"] = f["hermes/README.md"].replace(b"jedyny security reviewer", b"security reviewer")
         with self.assertRaisesRegex(pod.NotPinsOnly, "doc_change_beyond_model_name:hermes/README.md"):
-            pod.judge(self.old, self._new(doc))
+            self.judge(self._new(doc))
 
     def test_new_pins_breaking_a_rule_are_refused_by_the_accepted_validator(self):
         with self.assertRaisesRegex(pod.NotPinsOnly, "new_pins_refused_by_accepted_validator"):
-            pod.judge(self.old, self._new(lambda f: self._pins(f, "security_review", "provider", "openrouter")))
+            self.judge(self._new(lambda f: self._pins(f, "security_review", "provider", "openrouter")))
 
     def test_hidden_members_added_files_modes_and_bad_bytes_are_refused(self):
         bump = lambda f: self._pins(f, "grok", "model", "grok-4.8")
         with self.assertRaisesRegex(pod.NotPinsOnly, "unlisted_members"):
-            pod.judge(self.old, self._new(bump, extra_members={pod.SF + "hermes/__pycache__/guard.cpython-311.pyc": b"x"}))
+            self.judge(self._new(bump, extra_members={pod.SF + "hermes/__pycache__/guard.cpython-311.pyc": b"x"}))
         with self.assertRaisesRegex(pod.NotPinsOnly, "file_set_differs"):
-            pod.judge(self.old, self._new(lambda f: (bump(f), f.__setitem__("hermes/extra.py", b"x = 1\n"))))
+            self.judge(self._new(lambda f: (bump(f), f.__setitem__("hermes/extra.py", b"x = 1\n"))))
         with self.assertRaisesRegex(pod.NotPinsOnly, "mode_changed"):
-            pod.judge(self.old, self._new(bump, mode_of={"hermes/model_pins.json": 0o755}))
+            self.judge(self._new(bump, mode_of={"hermes/model_pins.json": 0o755}))
         bad = self._new(bump)
         raw = bad.read_bytes().replace(b"grok-4.8", b"grok-4.9")
         bad.write_bytes(raw)
         with self.assertRaises((pod.NotPinsOnly, zipfile.BadZipFile)):
-            pod.judge(self.old, bad)
+            self.judge(bad)
+
+    def test_old_archive_must_be_the_accepted_predecessor(self):
+        new = self._new(lambda f: self._pins(f, "grok", "model", "grok-4.8"))
+        with self.assertRaisesRegex(pod.NotPinsOnly, "old_archive_is_not_the_accepted_predecessor"):
+            pod.judge(self.old, new, "0" * 64)
 
     def test_sums_change_for_an_unchanged_file_is_refused(self):
         def sums(f):
             self._pins(f, "grok", "model", "grok-4.8")
             f["SHA256SUMS"] = _with_sums(dict(f))["SHA256SUMS"].replace(b"  hermes/other.py", b"  hermes/other.py ")
         with self.assertRaisesRegex(pod.NotPinsOnly, "sums_change_outside_changed_files"):
-            pod.judge(self.old, self._new(sums, sums=False))
+            self.judge(self._new(sums, sums=False))
 
 
 if __name__ == "__main__":

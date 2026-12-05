@@ -14,7 +14,8 @@ special files in a working tree cannot hide a change. PINS_ONLY_DIFF_OK only if 
 - the NEW pins and documents pass the OLD (accepted) archive's validator. A pins-only change therefore cannot change the
   rules that judge it. The OLD archive must be the accepted, owner-held archive (its sha256 pinned by the caller).
 
-Usage: pins_only_diff.py OLD.zip NEW.zip      (exit 0 = pins-only, 1 = not pins-only / refused)
+Usage: pins_only_diff.py OLD.zip NEW.zip OLD_MANIFEST_SHA256   (exit 0 = pins-only, 1 = not pins-only / refused)
+OLD_MANIFEST_SHA256 is the accepted predecessor's manifest hash; a different OLD archive is refused.
 """
 from __future__ import annotations
 
@@ -89,8 +90,10 @@ def _old_validator(source: bytes):
     return module
 
 
-def judge(old_zip: Path, new_zip: Path) -> dict:
+def judge(old_zip: Path, new_zip: Path, expected_old_manifest: str) -> dict:
     old_rows, old_data, old_raw = read_archive(old_zip)
+    if hashlib.sha256(old_raw).hexdigest() != expected_old_manifest:
+        raise NotPinsOnly("old_archive_is_not_the_accepted_predecessor")
     new_rows, new_data, _ = read_archive(new_zip)
     if set(old_rows) != set(new_rows):
         raise NotPinsOnly("file_set_differs:" + ",".join(sorted(set(old_rows) ^ set(new_rows))[:5]))
@@ -147,11 +150,11 @@ def judge(old_zip: Path, new_zip: Path) -> dict:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 2:
-        print("usage: pins_only_diff.py OLD.zip NEW.zip", file=sys.stderr)
+    if len(argv) != 3:
+        print("usage: pins_only_diff.py OLD.zip NEW.zip OLD_MANIFEST_SHA256", file=sys.stderr)
         return 2
     try:
-        result = judge(Path(argv[0]), Path(argv[1]))
+        result = judge(Path(argv[0]), Path(argv[1]), argv[2])
     except (NotPinsOnly, OSError, KeyError, ValueError, UnicodeDecodeError, zipfile.BadZipFile) as exc:
         print(f"PINS_ONLY_DIFF_REFUSED: {exc.__class__.__name__}: {exc}")
         return 1
