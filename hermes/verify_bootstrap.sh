@@ -23,6 +23,8 @@ RELEASE_START="${ROOT_DIR}/hermes/release_manager_start.py"
 STANDARD="${ROOT_DIR}/standards/SOFTWARE_DEVELOPMENT_STANDARD.md"
 MODEL_POLICY="${ROOT_DIR}/workflows/MODEL_ROUTING_POLICY.md"
 MODEL_ROUTING="${ROOT_DIR}/hermes/model_routing_policy.py"
+MODEL_PINS="${ROOT_DIR}/hermes/model_pins.json"
+PINS_VERIFY="${ROOT_DIR}/hermes/verify_model_pins.py"
 GUARD="${ROOT_DIR}/hermes/plugins/factory-execution-guards/guard.py"
 GUARD_ENTRY="${ROOT_DIR}/hermes/plugins/factory-execution-guards/__init__.py"
 GUARD_MANIFEST="${ROOT_DIR}/hermes/plugins/factory-execution-guards/plugin.yaml"
@@ -43,14 +45,14 @@ REVIEWER_GPT_SOUL="${ROOT_DIR}/hermes/profiles/reviewer-gpt/SOUL.md"
 
 printf '[check] syntax and required sources\n'
 bash -n "${BOOTSTRAP}" "${RUNTIME_BOOTSTRAP}" "${PLUGIN_INSTALLER}" "${ANALYST_BOOTSTRAP}" "${ANALYST_VERIFY}" "${RUNTIME_WRAPPER}"
-PYTHONDONTWRITEBYTECODE=1 python3 - "${CONFIG_KEY_REMOVER}" "${REVIEW_DISPATCHER}" "${HANDOFF}" "${SUPERVISOR}" "${REVIEWER_CAPABILITY_VERIFY}" "${RELEASE_CAPABILITY_VERIFY}" "${PROFILE_CAPABILITY_VERIFY}" "${CAPABILITY_PROBE}" "${RELEASE_START}" "${REVIEW_DISPATCH_TEST}" "${TARGETED_GUARD_TEST}" "${GUARD_TERMINAL_ARGS_TESTS}" "${GUARD_VERSION_VERIFY}" "${GUARD_VERSION_TESTS}" <<'PY'
+PYTHONDONTWRITEBYTECODE=1 python3 - "${CONFIG_KEY_REMOVER}" "${REVIEW_DISPATCHER}" "${HANDOFF}" "${SUPERVISOR}" "${REVIEWER_CAPABILITY_VERIFY}" "${RELEASE_CAPABILITY_VERIFY}" "${PROFILE_CAPABILITY_VERIFY}" "${CAPABILITY_PROBE}" "${RELEASE_START}" "${REVIEW_DISPATCH_TEST}" "${TARGETED_GUARD_TEST}" "${GUARD_TERMINAL_ARGS_TESTS}" "${GUARD_VERSION_VERIFY}" "${GUARD_VERSION_TESTS}" "${PINS_VERIFY}" <<'PY'
 from pathlib import Path
 import sys
 for raw in sys.argv[1:]:
     path = Path(raw)
     compile(path.read_text(encoding='utf-8'), str(path), 'exec')
 PY
-for path in "${STANDARD}" "${MODEL_POLICY}" "${MODEL_ROUTING}" "${GUARD}" "${GUARD_ENTRY}" "${HANDOFF}" "${SUPERVISOR}" "${REVIEWER_CAPABILITY_VERIFY}" "${RELEASE_CAPABILITY_VERIFY}" "${PROFILE_CAPABILITY_VERIFY}" "${CAPABILITY_PROBE}" "${RELEASE_START}" "${GUARD_MANIFEST}" "${PLUGIN_MANIFEST}" "${GUARD_TESTS}" "${GUARD_PROFILE_TESTS}" "${GUARD_TERMINAL_ARGS_TESTS}" "${GUARD_VERSION_VERIFY}" "${GUARD_VERSION_TESTS}" "${TARGETED_GUARD_TEST}" "${REVIEW_DISPATCH_TEST}" "${PLUGIN_INSTALLER}" "${RUNTIME_WRAPPER}" "${REVIEW_DISPATCHER}" "${REVIEWER_GPT_SOUL}"; do test -f "${path}"; done
+for path in "${STANDARD}" "${MODEL_POLICY}" "${MODEL_ROUTING}" "${MODEL_PINS}" "${PINS_VERIFY}" "${GUARD}" "${GUARD_ENTRY}" "${HANDOFF}" "${SUPERVISOR}" "${REVIEWER_CAPABILITY_VERIFY}" "${RELEASE_CAPABILITY_VERIFY}" "${PROFILE_CAPABILITY_VERIFY}" "${CAPABILITY_PROBE}" "${RELEASE_START}" "${GUARD_MANIFEST}" "${PLUGIN_MANIFEST}" "${GUARD_TESTS}" "${GUARD_PROFILE_TESTS}" "${GUARD_TERMINAL_ARGS_TESTS}" "${GUARD_VERSION_VERIFY}" "${GUARD_VERSION_TESTS}" "${TARGETED_GUARD_TEST}" "${REVIEW_DISPATCH_TEST}" "${PLUGIN_INSTALLER}" "${RUNTIME_WRAPPER}" "${REVIEW_DISPATCHER}" "${REVIEWER_GPT_SOUL}"; do test -f "${path}"; done
 
 printf '[check] pinned Claude policy and clean invocation mode\n'
 grep -Fq 'CLAUDE_SKILL="claude-code"' "${BOOTSTRAP}"
@@ -73,8 +75,16 @@ for soul in "${REVIEWER_CLAUDE_SOUL}" "${ARCHITECT_CLAUDE_SOUL}"; do grep -Fq --
 if grep -Fq 'Bash(' "${CODER_CLAUDE_SOUL}"; then echo 'ERROR: coder-claude must not receive Bash after hardening' >&2; exit 1; fi
 
 printf '[check] pinned OpenAI security reviewer and legacy fallback removal\n'
-grep -Fq 'SECURITY_REVIEW_PROVIDER="openai-codex"' "${BOOTSTRAP}"
-grep -Fq 'SECURITY_REVIEW_MODEL="gpt-5.6-sol"' "${BOOTSTRAP}"
+grep -Fq 'SECURITY_REVIEW_PROVIDER="$(pin security_review.provider)"' "${BOOTSTRAP}"
+grep -Fq 'SECURITY_REVIEW_MODEL="$(pin security_review.model)"' "${BOOTSTRAP}"
+grep -Fq 'GROK_MODEL="$(pin grok.model)"' "${BOOTSTRAP}"
+grep -Fq 'GEMINI_MODEL="$(pin gemini.model)"' "${BOOTSTRAP}"
+grep -Fq 'set the primary profile to the pinned model first' "${BOOTSTRAP}"
+grep -Fq 'model pins Claude classes differ from the execution guard policy' "${BOOTSTRAP}"
+if grep -Eq '(SECURITY_REVIEW|GROK|GEMINI|PINNED_PRIMARY)_(PROVIDER|MODEL)="\$\{' "${BOOTSTRAP}"; then echo 'ERROR: pinned models must not be environment-overridable' >&2; exit 1; fi
+PYTHONDONTWRITEBYTECODE=1 python3 -I -B "${PINS_VERIFY}" "${MODEL_PINS}" >/dev/null
+PYTHONDONTWRITEBYTECODE=1 python3 -I -B "${PINS_VERIFY}" --docs "${ROOT_DIR}" "${MODEL_PINS}" >/dev/null
+[[ "$(PYTHONDONTWRITEBYTECODE=1 python3 -I -B "${PINS_VERIFY}" --get security_review.provider "${MODEL_PINS}")" == "openai-codex" ]] || { echo 'ERROR: security reviewer must be native OpenAI' >&2; exit 1; }
 grep -Fq 'remove_profile_keys "${profile}" fallback_model model.fallback_model' "${BOOTSTRAP}"
 grep -Fq 'expect_profile_keys_absent reviewer-gpt fallback_model model.fallback_model' "${BOOTSTRAP}"
 grep -Fq 'expect_config reviewer-gpt fallback_providers' "${BOOTSTRAP}"
