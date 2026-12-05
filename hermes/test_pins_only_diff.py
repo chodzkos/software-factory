@@ -142,6 +142,10 @@ class PinsOnlyDiffTests(unittest.TestCase):
         with self.assertRaisesRegex(pod.NotPinsOnly, "sums_change_outside_changed_files"):
             self.judge(self._new(sums, sums=False))
 
+    def test_pin_change_without_sums_update_is_refused(self):
+        with self.assertRaisesRegex(pod.NotPinsOnly, "sums_not_updated"):
+            self.judge(self._new(lambda f: self._pins(f, "grok", "model", "grok-4.8"), sums=False))
+
     def test_sums_line_must_carry_the_new_file_hash(self):
         def stale(f):
             old_sums = f["SHA256SUMS"]

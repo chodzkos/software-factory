@@ -41,6 +41,39 @@ def _strict(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return out
 
 
+HUNK_RE = re.compile(r"^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
+
+
+def hunks_consistent(diff: str) -> bool:
+    """Every hunk header declares exactly the old/new line counts its body has (a malformed patch is not a clean change)."""
+    lines = diff.split("\n")
+    i, hunks = 0, 0
+    while i < len(lines):
+        m = HUNK_RE.match(lines[i])
+        if not m:
+            i += 1
+            continue
+        hunks += 1
+        old, new = int(m.group(1) or 1), int(m.group(2) or 1)
+        j, o, n = i + 1, 0, 0
+        while j < len(lines) and not lines[j].startswith(("@@ ", "--- a/", "diff --git")):
+            line = lines[j]
+            if line.startswith("-"):
+                o += 1
+            elif line.startswith("+"):
+                n += 1
+            elif line.startswith(" "):
+                o += 1
+                n += 1
+            elif line:
+                return False
+            j += 1
+        if (o, n) != (old, new):
+            return False
+        i = j
+    return hunks > 0
+
+
 def load_cases(path: Path = CASES) -> list[dict[str, Any]]:
     data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_strict)
     if not isinstance(data, dict) or set(data) != {"schema", "cases"} or data["schema"] != SCHEMA:
@@ -66,6 +99,8 @@ def load_cases(path: Path = CASES) -> list[dict[str, Any]]:
         diff = case["diff"]
         if not isinstance(diff, str) or not diff.startswith("--- a/") or "\n+++ b/" not in diff or "\n@@ " not in diff:
             raise QualificationError(f"diff:{cid}")
+        if not hunks_consistent(diff):
+            raise QualificationError(f"diff_hunk_counts:{cid}")
     flawed = sum(c["expected"] == "reject" for c in cases)
     if flawed < MIN_FLAWED or len(cases) - flawed < MIN_CLEAN:
         raise QualificationError("case_balance")
