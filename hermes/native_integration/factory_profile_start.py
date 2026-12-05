@@ -19,7 +19,7 @@ GUARD = 'factory-execution-guards'
 READONLY = 'factory-repository-readonly'
 PROFILES = frozenset({'reviewer-gpt', 'release-manager'})
 REPO_TOOLS = frozenset({'factory_repo_map','factory_repo_read','factory_repo_search'})
-MODEL_TOOLS = {'reviewer-gpt': REPO_TOOLS | {'kanban_show','kanban_request_changes','factory_review_approve'},
+MODEL_TOOLS = {'reviewer-gpt': REPO_TOOLS | {'kanban_show','kanban_request_changes','factory_review_approve','factory_repo_diff'},
                'release-manager': REPO_TOOLS}
 DISABLED = frozenset({'terminal','file','code_execution','web','browser','image_gen','delegation','computer_use','cronjob','skills','vision','todo','memory','session_search','clarify','messaging','tts','moa','bfl','x_search','mcp'})
 READONLY_PINS = {
@@ -171,6 +171,7 @@ class ProfileStartProof:
         if self.profile=='reviewer-gpt':
             from tools import kanban_tools
             handlers.update(factory_review_approve=guard._handle_review_approve,
+                            factory_repo_diff=guard._handle_repo_diff,
                             kanban_show=kanban_tools._handle_show,
                             kanban_request_changes=kanban_tools._handle_request_changes)
         for name,handler in handlers.items():

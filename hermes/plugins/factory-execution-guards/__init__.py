@@ -7,6 +7,7 @@ from pathlib import Path
 
 from . import guard as _guard
 from . import handoff as _handoff
+from . import review_diff as _review_diff
 from . import review_intent as _review_intent
 from . import review_transaction as _review_transaction
 
@@ -21,7 +22,7 @@ _PROTECTED_PROFILES = frozenset({
 _CLAUDE_PROFILES = frozenset({"coder-claude", "reviewer-claude", "architect-claude-opus"})
 _REVIEWER_GPT_TOOLS = frozenset({
     "factory_repo_map", "factory_repo_read", "factory_repo_search",
-    "kanban_show", "kanban_request_changes", "factory_review_approve",
+    "kanban_show", "kanban_request_changes", "factory_review_approve", "factory_repo_diff",
 })
 _RELEASE_MANAGER_TOOLS = frozenset({
     "factory_repo_map", "factory_repo_read", "factory_repo_search",
@@ -290,6 +291,22 @@ _APPROVE_SCHEMA = {
 }
 
 
+_DIFF_SCHEMA = {
+    "name": "factory_repo_diff",
+    "description": (
+        "Show the change under review: paths changed between the task's base commit and the sealed worktree state, "
+        "and a bounded unified diff bound to the handoff seal. Call it before deciding; pass a path to see one "
+        "omitted file in full."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {"path": {"type": "string", "minLength": 1, "maxLength": 1024}},
+        "required": [],
+        "additionalProperties": False,
+    },
+}
+
+
 def _approve_available() -> bool:
     return os.environ.get("HERMES_PROFILE", "").strip() == "reviewer-gpt" and bool(
         os.environ.get("HERMES_KANBAN_TASK", "").strip()
@@ -302,6 +319,14 @@ def _handle_review_approve(args: dict, **_kwargs) -> str:
         return tool_result(_handoff.guarded_reviewer_complete(args))
     except Exception as exc:
         return tool_error(f"factory_review_approve: {exc}")
+
+
+def _handle_repo_diff(args: dict, **_kwargs) -> str:
+    from tools.registry import tool_error, tool_result
+    try:
+        return tool_result(_review_diff.review_diff(args, content_state=_handoff.workspace_content_state))
+    except Exception as exc:
+        return tool_error(f"factory_repo_diff: {exc}")
 
 
 def _disabled_kanban_handler(_args: dict, **_kwargs) -> str:
@@ -359,6 +384,14 @@ def register(ctx) -> None:
         handler=_handle_review_approve,
         check_fn=_approve_available,
         emoji="🔒",
+    )
+    register_tool(
+        name="factory_repo_diff",
+        toolset="factory-execution-guards",
+        schema=_DIFF_SCHEMA,
+        handler=_handle_repo_diff,
+        check_fn=_approve_available,
+        emoji="🔎",
     )
     register_hook = getattr(ctx, "register_hook", None)
     if not callable(register_hook):

@@ -316,7 +316,7 @@ class ProfileCodexBuilderTests(unittest.TestCase):
             self.assertEqual(endpoint.call_args.args[0]['extra_headers']['session_id'],agent.session_id)
             self.assertFalse(fixture.state.revoked.is_set())
 
-    def test_reviewer_six_tool_codex_request_is_accepted(self):self._check('reviewer-gpt',6)
+    def test_reviewer_seven_tool_codex_request_is_accepted(self):self._check('reviewer-gpt',7)
     def test_release_three_tool_codex_request_is_accepted(self):self._check('release-manager',3)
 
 

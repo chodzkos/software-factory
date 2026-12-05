@@ -30,7 +30,9 @@ CLAUDE_ALLOWED_TOOLS = {
     "architect-claude-opus": frozenset({"terminal", "read_file", "search_files", "skill", "kanban_show", "kanban_comment", "kanban_heartbeat", "kanban_complete", "kanban_block"}),
 }
 
-CODER_CLAUDE_TOOLS = "Read,Write,Edit,Glob,Grep,Bash(git status *),Bash(git diff *),Bash(git rev-parse *),Bash(python3 *)"
+# Same value the hardened entrypoint installs; the workspace-scoped Edit rule is added per call. No Bash: the coder
+# must not be able to delete files or replace the worktree `.git` pointer (see handoff._anchored_git_dir).
+CODER_CLAUDE_TOOLS = "Read,Glob,Grep"
 READONLY_CLAUDE_TOOLS = "Read,Glob,Grep"
 EVIDENCE_ROOT = Path.home() / ".hermes" / "factory-evidence" / "claude-code"
 EVIDENCE_SCHEMA = 6

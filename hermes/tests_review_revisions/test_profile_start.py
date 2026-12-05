@@ -117,7 +117,7 @@ class ProfileStartTests(unittest.TestCase):
                 from factory_profile_start import MODEL_TOOLS
                 self.assertEqual(obj.valid_tool_names,MODEL_TOOLS[name])
                 self.assertEqual(self.called,1)
-                self.assertEqual(len(obj.tools),6 if name=='reviewer-gpt' else 3)
+                self.assertEqual(len(obj.tools),7 if name=='reviewer-gpt' else 3)
                 with patch.object(kanban_tools,'_handle_complete',side_effect=AssertionError('NATIVE_COMPLETE_FORBIDDEN')) as complete:
                     from factory_worker_lifetime import WorkerLifetimeError
                     # With lifetime bound, raw dispatch now raises before registry

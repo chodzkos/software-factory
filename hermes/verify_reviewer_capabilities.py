@@ -23,7 +23,7 @@ except ImportError:
 
 REQUIRED_TOOLS = frozenset({
     "factory_repo_map", "factory_repo_read", "factory_repo_search",
-    "factory_review_approve", "kanban_show", "kanban_request_changes",
+    "factory_review_approve", "factory_repo_diff", "kanban_show", "kanban_request_changes",
 })
 
 

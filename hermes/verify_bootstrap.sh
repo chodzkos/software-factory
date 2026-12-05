@@ -138,6 +138,17 @@ import json, pathlib, sys
 path=pathlib.Path(sys.argv[1]); data=json.loads(path.read_text())
 plugin=data["plugins"]["factory-execution-guards"]
 expected={
+    "__init__.py": "5ff57ae4d778c4cdf8a781c0fa406cd96a700045",
+    "guard.py": "362fbfbbe59d08b595fab321f4d7e188c943118a",
+    "handoff.py": "648c2d3da157eedab9c4e67f4ec40889252881b3",
+    "plugin.yaml": "d566c6894709539dd16af1ae8ceb95a14f0340bf",
+    "review_diff.py": "c58dc31c458a8d828bd1f46fef8376eb5e7aad83",
+    "review_intent.py": "da2c4ed23d2188eccd1f1745a436ed098129888e",
+    "review_registration.py": "be50e29c963c48376a9c43f0f55ec15bfe829ab1",
+    "review_transaction.py": "a17b2805304efdb1aaae06aa8b9b039891622f2f",
+    "supervisor.py": "b479e4c10ff38fc62764326bbfb49ff2426babca"
+}
+predecessor={
     "__init__.py": "0dcf3ad1cdcb15e7c6e9559c136d0ad3ed9d8135",
     "guard.py": "81a27f0e176e6d26779ee2452561e4b6ada10fca",
     "handoff.py": "0d209311d7c432fa261649614d97db924ddfd12c",
@@ -147,20 +158,10 @@ expected={
     "review_transaction.py": "a17b2805304efdb1aaae06aa8b9b039891622f2f",
     "supervisor.py": "b479e4c10ff38fc62764326bbfb49ff2426babca"
 }
-predecessor={
-    "__init__.py": "24920c70b2c1795027327cf17b4fdb3fa20ef8ce",
-    "guard.py": "81a27f0e176e6d26779ee2452561e4b6ada10fca",
-    "handoff.py": "0d209311d7c432fa261649614d97db924ddfd12c",
-    "plugin.yaml": "3c7ae8393a21bca6fc8065152af290b1a1115fa8",
-    "review_intent.py": "da2c4ed23d2188eccd1f1745a436ed098129888e",
-    "review_registration.py": "be50e29c963c48376a9c43f0f55ec15bfe829ab1",
-    "review_transaction.py": "a17b2805304efdb1aaae06aa8b9b039891622f2f",
-    "supervisor.py": "b479e4c10ff38fc62764326bbfb49ff2426babca"
-}
-if plugin.get("files") != expected: raise SystemExit("ERROR: v0.13.0 current execution-guard pins mismatch")
+if plugin.get("files") != expected: raise SystemExit("ERROR: v0.14.0 current execution-guard pins mismatch")
 if plugin.get("installable") is not True or plugin.get("activation_status") != "reviewed-ready" or plugin.get("install_scope") != "factory-home-only": raise SystemExit("ERROR: execution guard must be reviewed-ready with factory-home-only scope")
 replace=plugin.get("replace_from") or []
-if not replace or replace[0] != predecessor: raise SystemExit("ERROR: s4 v0.13.0 bytes are not the immediate reviewed predecessor")
+if not replace or replace[0] != predecessor: raise SystemExit("ERROR: s7 v0.13.0 bytes are not the immediate reviewed predecessor of v0.14.0")
 PY
 
 printf '[check] legacy Ox inference kill switch and inherited config cleanup\n'
@@ -185,8 +186,8 @@ grep -Fq 'validate-routing-live' "${GUARD_ENTRY}"
 grep -Fq '"dispatch-review"' "${GUARD_ENTRY}"
 if grep -Fq '"validate-handoff"' "${GUARD_ENTRY}"; then echo 'ERROR: legacy handoff remains in effective runtime allowlist' >&2; exit 1; fi
 
-printf '[check] sealed Claude execution/evidence boundary v0.13.0\n'
-grep -Fq 'version: 0.13.0' "${GUARD_MANIFEST}"
+printf '[check] sealed Claude execution/evidence boundary v0.14.0\n'
+grep -Fq 'version: 0.14.0' "${GUARD_MANIFEST}"
 grep -Fq '_CODER_READ_TOOLS = "Read,Glob,Grep"' "${GUARD_ENTRY}"
 grep -Fq '_SAFE_WORKSPACE_RE' "${GUARD_ENTRY}"
 grep -Fq 'workspace contains characters unsafe for Claude permission grammar' "${GUARD_ENTRY}"
@@ -279,4 +280,4 @@ printf '[check] guard adversarial unit tests\n'
 (cd "${ROOT_DIR}" && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -q hermes.test_nudge01_handoff hermes.test_factory_execution_guards hermes.test_factory_execution_guard_profile_resolution hermes.test_factory_execution_guard_terminal_args hermes.test_execution_guard_version_consistency hermes.test_targeted_review_dispatch_guard)
 
 if command -v shellcheck >/dev/null 2>&1; then shellcheck --severity=warning "${BOOTSTRAP}" "${RUNTIME_BOOTSTRAP}" "${PLUGIN_INSTALLER}" "${ANALYST_BOOTSTRAP}" "${ANALYST_VERIFY}" "${RUNTIME_WRAPPER}" "$0"; else echo '[info] shellcheck nie jest zainstalowany; pomijam'; fi
-printf 'OK: statyczna weryfikacja bootstrapu, exact profile confinement i sealed execution guards v0.13.0 zakończona\n'
+printf 'OK: statyczna weryfikacja bootstrapu, exact profile confinement i sealed execution guards v0.14.0 zakończona\n'
