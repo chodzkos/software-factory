@@ -43,6 +43,8 @@ class QualificationCasesTests(unittest.TestCase):
             "not_a_diff": lambda d: d["cases"][0].__setitem__("diff", "hello"),
             "extra_field": lambda d: d["cases"][0].__setitem__("hint", "approve"),
             "too_few": lambda d: d.__setitem__("cases", d["cases"][:2]),
+            "hunk_header_counts": lambda d: d["cases"][0].__setitem__(
+                "diff", d["cases"][0]["diff"].replace("@@ -3,3 +3,5 @@", "@@ -3,4 +3,6 @@")),
         }
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / "cases.json"
@@ -53,6 +55,20 @@ class QualificationCasesTests(unittest.TestCase):
                     path.write_text(json.dumps(data), encoding="utf-8")
                     with self.assertRaises(q.QualificationError):
                         q.load_cases(path)
+
+
+class HunkConsistencyTests(unittest.TestCase):
+    def test_every_repository_diff_has_consistent_hunk_headers(self):
+        for case in q.load_cases():
+            with self.subTest(case=case["id"]):
+                self.assertTrue(q.hunks_consistent(case["diff"]))
+
+    def test_inconsistent_or_missing_hunks_are_detected(self):
+        good = "--- a/x\n+++ b/x\n@@ -1,2 +1,2 @@\n keep\n-old\n+new\n"
+        self.assertTrue(q.hunks_consistent(good))
+        self.assertFalse(q.hunks_consistent(good.replace("@@ -1,2 +1,2 @@", "@@ -1,3 +1,3 @@")))
+        self.assertFalse(q.hunks_consistent(good.replace(" keep\n", "keep\n")))
+        self.assertFalse(q.hunks_consistent("--- a/x\n+++ b/x\n"))
 
 
 class QualificationScoringTests(unittest.TestCase):

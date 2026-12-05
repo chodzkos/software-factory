@@ -10,8 +10,8 @@ special files in a working tree cannot hide a change. PINS_ONLY_DIFF_OK only if 
 - the same set of paths with the same modes;
 - only these software-factory files differ: hermes/model_pins.json, the three pin-quoting documents, SHA256SUMS;
 - in each document, every changed line equals the old line with the old reviewer model replaced by the new one;
-- in SHA256SUMS, every changed line is the line of a file that is allowed to differ, and its new hash is the sha256 of
-  that file's new bytes;
+- SHA256SUMS changes too; every changed file has its SHA256SUMS line changed, every changed line is the line of a file
+  that is allowed to differ, and its new hash is the sha256 of that file's new bytes;
 - the NEW pins and documents pass the OLD (accepted) archive's validator. A pins-only change therefore cannot change the
   rules that judge it. The OLD archive must be the accepted, owner-held archive (its sha256 pinned by the caller).
 
@@ -131,6 +131,8 @@ def judge(old_zip: Path, new_zip: Path, expected_old_manifest: str) -> dict:
             for x, y in _pairs(old_data[d].decode("utf-8"), new_data[d].decode("utf-8")):
                 if old_model == new_model or x.replace(old_model, new_model) != y:
                     raise NotPinsOnly(f"doc_change_beyond_model_name:{d}")
+    if SUMS not in rel:
+        raise NotPinsOnly("sums_not_updated")
     if SUMS in rel:
         names, new_lines = set(), []
         for x, y in _pairs(old_data[SUMS].decode("utf-8"), new_data[SUMS].decode("utf-8")):
@@ -139,6 +141,8 @@ def judge(old_zip: Path, new_zip: Path, expected_old_manifest: str) -> dict:
             new_lines.append(y)
         if not names <= (rel - {SUMS}):
             raise NotPinsOnly("sums_change_outside_changed_files")
+        if not (rel - {SUMS}) <= names:
+            raise NotPinsOnly("sums_line_not_updated:" + ",".join(sorted((rel - {SUMS}) - names)))
         for y in new_lines:
             digest, _, name = y.partition("  ")
             if hashlib.sha256(new_data[name]).hexdigest() != digest:
