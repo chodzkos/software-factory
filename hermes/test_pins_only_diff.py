@@ -142,6 +142,17 @@ class PinsOnlyDiffTests(unittest.TestCase):
         with self.assertRaisesRegex(pod.NotPinsOnly, "sums_change_outside_changed_files"):
             self.judge(self._new(sums, sums=False))
 
+    def test_sums_line_must_carry_the_new_file_hash(self):
+        def stale(f):
+            old_sums = f["SHA256SUMS"]
+            self._pins(f, "grok", "model", "grok-4.8")
+            new_sums = _with_sums(dict(f))["SHA256SUMS"]
+            line = next(l for l in new_sums.decode().splitlines() if l.endswith("  hermes/model_pins.json"))
+            f["SHA256SUMS"] = new_sums.replace(line.encode(), ("0" * 64 + "  hermes/model_pins.json").encode())
+            assert f["SHA256SUMS"] != old_sums
+        with self.assertRaisesRegex(pod.NotPinsOnly, "sums_hash_mismatch:hermes/model_pins.json"):
+            self.judge(self._new(stale, sums=False))
+
 
 if __name__ == "__main__":
     unittest.main()

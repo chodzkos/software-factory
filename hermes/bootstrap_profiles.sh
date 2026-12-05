@@ -33,7 +33,6 @@ CLAUDE_SKILL="claude-code"
 CLAUDE_NORMAL_MODEL="sonnet"
 CLAUDE_DEEP_MODEL="opus"
 [[ "$(pin claude_normal.class)" == "${CLAUDE_NORMAL_MODEL}" && "$(pin claude_deep.class)" == "${CLAUDE_DEEP_MODEL}" ]] || { echo "ERROR: model pins Claude classes differ from the execution guard policy" >&2; exit 1; }
-ALLOW_NON_GPT_PRIMARY="${ALLOW_NON_GPT_PRIMARY:-0}"
 
 profiles=(orchestrator architect architect-claude-opus repository-analyst task-decomposer coder coder-claude quick-reviewer reviewer-gpt reviewer-claude critic auditor-gpt auditor-grok docs routing-sink)
 
@@ -137,7 +136,7 @@ if profile_exists release-manager; then
 fi
 primary_provider="$(get_config "${PRIMARY_PROFILE}" model.provider)"; primary_model="$(get_config "${PRIMARY_PROFILE}" model.default)"
 [[ -n "${primary_provider}" && -n "${primary_model}" ]] || { echo "ERROR: PRIMARY_PROFILE='${PRIMARY_PROFILE}' has no usable model config" >&2; exit 1; }
-if [[ "${ALLOW_NON_GPT_PRIMARY}" != "1" && ! "${primary_model}" =~ [Gg][Pp][Tt] ]]; then echo "ERROR: PRIMARY_PROFILE='${PRIMARY_PROFILE}' uses non-GPT model '${primary_model}'" >&2; exit 1; fi
+if [[ ! "${primary_model}" =~ [Gg][Pp][Tt] ]]; then echo "ERROR: PRIMARY_PROFILE='${PRIMARY_PROFILE}' uses non-GPT model '${primary_model}'" >&2; exit 1; fi
 if [[ "${primary_provider}" != "${PINNED_PRIMARY_PROVIDER}" || "${primary_model}" != "${PINNED_PRIMARY_MODEL}" ]]; then
   echo "ERROR: PRIMARY_PROFILE='${PRIMARY_PROFILE}' uses ${primary_provider}/${primary_model}, but model_pins.json pins primary ${PINNED_PRIMARY_PROVIDER}/${PINNED_PRIMARY_MODEL}; set the primary profile to the pinned model first" >&2; exit 1
 fi

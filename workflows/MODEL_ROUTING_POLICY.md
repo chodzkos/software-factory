@@ -24,7 +24,7 @@ Ox Alpha is not an active implementation/review backend.
 
 ### `reviewer-gpt`
 - native OpenAI independent reviewer,
-- provider pinned to `openai-codex`, model pinned to `gpt-6.2-astra` (single source: `hermes/model_pins.json`, rules enforced by `hermes/verify_model_pins.py`), independent of `PRIMARY_PROFILE` and `ALLOW_NON_GPT_PRIMARY`,
+- provider pinned to `openai-codex`, model pinned to `gpt-6.2-astra` (single source: `hermes/model_pins.json`, rules enforced by `hermes/verify_model_pins.py`), independent of `PRIMARY_PROFILE`,
 - `fallback_providers=[]` and inherited legacy `fallback_model` is physically removed by bootstrap,
 - exact reviewer for `coder-claude`,
 - only same-card profile allowed for `SECURITY_SENSITIVE: yes` review.
